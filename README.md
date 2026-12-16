@@ -50,9 +50,9 @@ Full help: `python3 bridge.py --help`
 
 | Browser | Status |
 |---|---|
-| Firefox | 🟡 `firefox/` package, AMO review |
-| Chrome | 🟡 `chromium/` MV3 service-worker package, Web Store draft |
-| Edge / Brave / Opera / Vivaldi | 🟡 Same Chromium package, Edge Add-ons review |
+| Firefox | 🟡 [AMO listing](https://addons.mozilla.org/en-US/firefox/addon/tab-control-for-muse/) v1.0.2 awaiting review, not live until Mozilla approves it. `firefox/` package |
+| Chrome | 🟡 `chromium/` MV3 service-worker package. Chrome Web Store v1.0.2 pending review. Public listing link will be added when Google publishes it |
+| Edge / Brave / Opera / Vivaldi | 🟡 Same Chromium package. Edge Add-ons v1.0.0 in review under the internal name Boons Tab Control, rename update pending. Public listing link will be added when Microsoft publishes it |
 | Safari | Phase 2 |
 | DuckDuckGo | ❌ No third-party extensions by design. Use Firefox, Chrome, Edge, Brave, or Safari |
 
