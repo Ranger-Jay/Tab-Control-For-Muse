@@ -25,9 +25,8 @@
     "tabs",
     "activeTab",
     "scripting",
-    "storage",
-    "alarms"
+    "storage"
   ],
-  "version": "1.0.0",
+  "version": "1.0.1",
   "homepage_url": "https://github.com/Ranger-Jay/boons-tab-control"
 }
