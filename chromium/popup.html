@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Boons Tab Control</title>
+<style>
+ body{font:14px system-ui,sans-serif;width:320px;margin:0;padding:14px;background:#171717;color:#f5f5f5}
+ h1{font-size:16px;margin:0 0 4px} p{color:#bbb;margin:4px 0 10px;font-size:12px}
+ label{display:block;margin:10px 0 4px;font-size:12px;color:#ccc}
+ input{width:100%;box-sizing:border-box;padding:7px;border-radius:6px;border:1px solid #555;background:#222;color:#fff}
+ button{margin-top:12px;width:100%;padding:9px;border:0;border-radius:8px;font-weight:700;cursor:pointer}
+ #toggle{background:#f5b731;color:#171717} #toggle.on{background:#3ba55d;color:#fff}
+ #status{margin-top:10px;font-size:12px} #log{margin-top:8px;font-size:11px;color:#999;max-height:110px;overflow:auto;white-space:pre-wrap}
+</style></head><body>
+<h1>🐝 Boons Tab Control</h1>
+<p>Paused by default. When on, your local orchestrator can drive tabs through the localhost bridge. Chat window need not stay open; Firefox just needs to be running.</p>
+<label>Bridge URL</label><input id="bridge" placeholder="http://127.0.0.1:8765">
+<label>Bridge token (from <code>bridge.py serve</code>)</label><input id="token" type="password" placeholder="paste token">
+<button id="toggle">Enable tab control</button>
+<div id="status"></div><div id="log"></div>
+<script src="popup.js"></script>
+</body></html>

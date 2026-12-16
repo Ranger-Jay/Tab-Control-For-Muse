@@ -1,0 +1,33 @@
+{
+  "action": {
+    "default_icon": {
+      "48": "icons/icon-48.png",
+      "96": "icons/icon-96.png"
+    },
+    "default_popup": "popup.html",
+    "default_title": "Boons Tab Control"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "description": "Lightweight, free and open-source tab control for a local CLI Crew Buddy orchestrator. Paused by default; localhost bridge only.",
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "icons": {
+    "128": "icons/icon-128.png",
+    "48": "icons/icon-48.png",
+    "96": "icons/icon-96.png"
+  },
+  "manifest_version": 3,
+  "name": "Boons Tab Control",
+  "permissions": [
+    "tabs",
+    "activeTab",
+    "scripting",
+    "storage",
+    "alarms"
+  ],
+  "version": "1.0.0",
+  "homepage_url": "https://github.com/Ranger-Jay/boons-tab-control"
+}
