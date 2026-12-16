@@ -1,19 +1,38 @@
 const browser = chrome; // Chromium MV3 service worker shim
 "use strict";
-/* Boons Tab Control — Firefox background.
+/* Boons Tab Control — MV3 background (Firefox event page / Chromium
+   service worker; the Chromium build prepends a `browser = chrome` shim).
    Safety model: paused by default, user toggles in popup; commands only ever
    come from a localhost bridge the user runs, authenticated by a token the
-   user pastes in; structured actions only, never arbitrary JS eval. */
+   user pastes in; structured actions only, never arbitrary JS eval.
+
+   Sleep fix (v1.0.3): MV3 backgrounds are non-persistent — Firefox unloads
+   the event page and Chrome terminates the service worker after ~30s idle,
+   which killed the old 700ms timer polling loop. Now the extension holds a
+   bounded long-poll fetch open (25s, under Chrome's 30s slow-fetch kill),
+   calls a storage API every cycle (extension API calls reset Chrome's idle
+   timer), and keeps a 0.5-minute alarms watchdog (the minimum period since
+   Chrome 120) that wakes the background and restarts polling if it slept.
+   Listeners are registered synchronously at top level so the browser can
+   wake this script for storage, alarm, startup, and install events. */
 const DEFAULTS = { enabled: false, bridge: "http://127.0.0.1:8765", token: "", log: [] };
+const POLL_WAIT_SECONDS = 25;
+const FETCH_TIMEOUT_MS = 28000;
+const RESULT_TIMEOUT_MS = 10000;
+const ERROR_BACKOFF_MS = 3000;
+const AUTH_BACKOFF_MS = 30000;
+const FAST_POLL_DELAY_MS = 700;
+const ALARM_NAME = "boons-tab-control-watchdog";
+const ALARM_PERIOD_MINUTES = 0.5;
 let cfg = { ...DEFAULTS };
-let polling = false;
+let loopRunning = false;
+let currentAbort = null; // AbortController for the in-flight poll or sleep
 
 async function loadCfg() {
   const got = await browser.storage.local.get(DEFAULTS);
   cfg = { ...DEFAULTS, ...got };
   return cfg;
 }
-browser.storage.onChanged.addListener(() => loadCfg());
 
 async function logEvent(text) {
   cfg.log = [...(cfg.log || []).slice(-49), { at: new Date().toISOString(), text: String(text).slice(0, 200) }];
@@ -113,25 +132,147 @@ async function runCommand(cmd) {
   catch (e) { await logEvent(cmd.action + " error: " + e.message); return { ok: false, error: String(e.message || e) }; }
 }
 
-async function pollOnce() {
-  await loadCfg();
-  if (!cfg.enabled || !cfg.token) return;
-  const base = cfg.bridge.replace(/\/$/, "");
-  const res = await fetch(base + "/poll", { headers: { "X-Boons-Token": cfg.token } });
-  if (!res.ok) throw new Error("bridge " + res.status);
-  const data = await res.json();
-  if (!data.command) return;
-  const result = await runCommand(data.command);
-  await fetch(base + "/result", { method: "POST",
-    headers: { "Content-Type": "application/json", "X-Boons-Token": cfg.token },
-    body: JSON.stringify({ id: data.command.id, result }) });
+function sleepInterruptible(ms) {
+  return new Promise(resolve => {
+    const controller = new AbortController();
+    currentAbort = controller;
+    const timer = setTimeout(() => {
+      if (currentAbort === controller) currentAbort = null;
+      resolve();
+    }, ms);
+    controller.signal.addEventListener("abort", () => {
+      clearTimeout(timer);
+      if (currentAbort === controller) currentAbort = null;
+      resolve();
+    }, { once: true });
+  });
 }
-async function loop() {
-  if (polling) return; polling = true;
-  for (;;) {
-    try { await pollOnce(); } catch (e) { /* bridge down: back off, stay quiet */ await new Promise(r => setTimeout(r, 3000)); }
-    await new Promise(r => setTimeout(r, 700));
+
+async function fetchWithTimeout(url, options, timeoutMs) {
+  const controller = new AbortController();
+  currentAbort = controller;
+  let timedOut = false;
+  const timer = setTimeout(() => { timedOut = true; controller.abort(); }, timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } catch (e) {
+    if (controller.signal.aborted && !timedOut) return null; // config changed; caller re-reads cfg
+    throw e;
+  } finally {
+    clearTimeout(timer);
+    if (currentAbort === controller) currentAbort = null;
   }
 }
-loadCfg().then(loop);
-if (typeof module !== "undefined") module.exports = { COMMANDS, checkUrl, tabInfo };
+
+/* One long-poll cycle. Returns "command", "idle", or "aborted".
+   Throws an Error with .status set on HTTP failure (401 = bad token). */
+async function pollOnce() {
+  const base = cfg.bridge.replace(/\/$/, "");
+  const headers = { "X-Boons-Token": cfg.token };
+  const res = await fetchWithTimeout(
+    base + "/poll?wait=" + POLL_WAIT_SECONDS, { headers }, FETCH_TIMEOUT_MS);
+  if (res === null) return "aborted";
+  if (!res.ok) {
+    const err = new Error("bridge " + res.status);
+    err.status = res.status;
+    throw err;
+  }
+  const data = await res.json();
+  if (!data.command) return "idle";
+  const result = await runCommand(data.command);
+  const posted = await fetchWithTimeout(base + "/result", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...headers },
+    body: JSON.stringify({ id: data.command.id, result }),
+  }, RESULT_TIMEOUT_MS);
+  if (posted === null) return "aborted";
+  if (!posted.ok) {
+    const err = new Error("bridge " + posted.status);
+    err.status = posted.status;
+    throw err;
+  }
+  return "command";
+}
+
+/* Keep the watchdog alarm only while tab control is on: paused means quiet,
+   no periodic wakes. Enabling wakes this script via storage.onChanged,
+   which recreates the alarm and starts the loop. */
+async function syncWatchdog() {
+  if (!browser.alarms) return;
+  try {
+    if (cfg.enabled && cfg.token) {
+      const existing = await browser.alarms.get(ALARM_NAME);
+      // Create only when missing: if a browser clamps the period (e.g. to
+      // 1 minute), recreating every cycle would reset the delay forever
+      // and the watchdog would never fire.
+      if (!existing) {
+        await browser.alarms.create(ALARM_NAME, {
+          delayInMinutes: ALARM_PERIOD_MINUTES,
+          periodInMinutes: ALARM_PERIOD_MINUTES,
+        });
+      }
+    } else {
+      await browser.alarms.clear(ALARM_NAME);
+    }
+  } catch (e) { /* alarms are a watchdog, never a hard dependency */ }
+}
+
+async function pollLoop() {
+  for (;;) {
+    await loadCfg(); // storage API call each cycle also resets MV3 idle timers
+    await syncWatchdog();
+    if (!cfg.enabled || !cfg.token) return; // clean stop; alarm/storage restart us
+    const started = Date.now();
+    try {
+      const outcome = await pollOnce();
+      // An old bridge without long-poll support answers instantly; do not
+      // spin against it. A real long-poll hold needs no extra delay.
+      if (outcome === "idle" && Date.now() - started < 1000) {
+        await sleepInterruptible(FAST_POLL_DELAY_MS);
+      }
+    } catch (e) {
+      // Bridge down or token rejected: back off, stay quiet. A token/bridge
+      // fix in the popup aborts the sleep via storage.onChanged.
+      await sleepInterruptible(e && e.status === 401 ? AUTH_BACKOFF_MS : ERROR_BACKOFF_MS);
+    }
+  }
+}
+
+function startLoop() {
+  if (loopRunning) return;
+  loopRunning = true;
+  pollLoop()
+    .catch(() => { /* loop restarts on next alarm/storage/startup event */ })
+    .finally(() => { loopRunning = false; });
+}
+
+function wakeForConfigChange() {
+  if (currentAbort) currentAbort.abort(); // drop stale poll/sleep, re-read cfg
+  startLoop();
+}
+
+/* Top-level, synchronous listener registration: this is what lets the
+   browser wake a sleeping MV3 background for these events. */
+browser.storage.onChanged.addListener((changes, area) => {
+  if (area !== "local") return;
+  if (!("enabled" in changes || "bridge" in changes || "token" in changes)) return;
+  wakeForConfigChange();
+});
+if (browser.alarms && browser.alarms.onAlarm) {
+  browser.alarms.onAlarm.addListener(alarm => {
+    if (alarm && alarm.name === ALARM_NAME) startLoop();
+  });
+}
+if (browser.runtime.onStartup) browser.runtime.onStartup.addListener(() => startLoop());
+if (browser.runtime.onInstalled) browser.runtime.onInstalled.addListener(() => startLoop());
+
+startLoop();
+if (typeof module !== "undefined") {
+  module.exports = {
+    COMMANDS, checkUrl, tabInfo, pollOnce, startLoop, syncWatchdog,
+    isLoopRunning: () => loopRunning,
+    constants: { POLL_WAIT_SECONDS, FETCH_TIMEOUT_MS, ERROR_BACKOFF_MS,
+                 AUTH_BACKOFF_MS, FAST_POLL_DELAY_MS, ALARM_NAME,
+                 ALARM_PERIOD_MINUTES },
+  };
+}

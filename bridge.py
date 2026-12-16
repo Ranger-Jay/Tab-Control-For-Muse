@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Boons Tab Control bridge + CLI (stdlib only).
 
-The Firefox extension polls this localhost server; an orchestrator agent
-(Boons, or any CLI agent) sends commands through the same server:
+The browser extension long-polls this localhost server; an orchestrator
+agent (Boons, or any CLI agent) sends commands through the same server:
 
   python3 bridge.py serve                 # prints token, listens 127.0.0.1:8765
   BOONS_TAB_TOKEN=... python3 bridge.py ping
@@ -13,15 +13,79 @@ The Firefox extension polls this localhost server; an orchestrator agent
   BOONS_TAB_TOKEN=... python3 bridge.py type --selector "#q" --text "hello" --submit
   BOONS_TAB_TOKEN=... python3 bridge.py screenshot out.png
 
+Long-polling: GET /poll?wait=<seconds> holds the request open (capped at
+MAX_POLL_WAIT) and returns the instant a command is queued, so an MV3
+background page/service worker does not need a fast timer loop to stay
+responsive. Plain GET /poll still answers immediately (backward compatible).
+
 Security: binds 127.0.0.1 only, every request needs the token, the
 extension is paused until the user enables it in the popup, and only
 structured actions exist (no arbitrary JS eval endpoint).
 """
-import argparse, base64, json, os, secrets, sys, threading, time, urllib.request, uuid
+import argparse, base64, json, os, secrets, sys, threading, time, urllib.parse, urllib.request, uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 HOST, PORT = "127.0.0.1", 8765
-_queue, _results, _lock = [], {}, threading.Lock()
+# Chrome kills an MV3 service worker when a fetch() response takes more
+# than 30s to arrive, so cap the long-poll hold safely below that.
+MAX_POLL_WAIT = 25.0
+# A command may have to wait for the extension's alarms watchdog to wake a
+# sleeping MV3 background (minimum alarm period is 30s in Chrome 120+, and
+# firings can be delayed), so the CLI waits long enough for one full alarm
+# period plus execution instead of giving up at 30s.
+DEFAULT_COMMAND_TIMEOUT = 90.0
+_queue, _results = [], {}
+_cond = threading.Condition()
+_NO_RESULT = object()
+
+
+def clamp_poll_wait(raw):
+    """Parse a ?wait= value into a bounded hold time in seconds.
+
+    None (parameter absent) means no hold, preserving the original
+    immediate-answer /poll behavior. Raises ValueError on non-numeric input.
+    """
+    if raw is None:
+        return 0.0
+    wait = float(raw)
+    if wait != wait:  # NaN
+        raise ValueError("wait must be a number")
+    return max(0.0, min(MAX_POLL_WAIT, wait))
+
+
+def _next_command(wait):
+    """Pop the next queued command, holding up to `wait` seconds for one."""
+    deadline = time.monotonic() + wait
+    with _cond:
+        while not _queue:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                return None
+            _cond.wait(timeout=remaining)
+        return _queue.pop(0)
+
+
+def _queue_command(cmd):
+    with _cond:
+        _queue.append(cmd)
+        _cond.notify_all()
+
+
+def _store_result(cmd_id, result):
+    with _cond:
+        _results[cmd_id] = result
+        _cond.notify_all()
+
+
+def _await_result(cmd_id, timeout):
+    deadline = time.monotonic() + timeout
+    with _cond:
+        while cmd_id not in _results:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                return _NO_RESULT
+            _cond.wait(timeout=remaining)
+        return _results.pop(cmd_id)
 
 
 def make_handler(token):
@@ -31,13 +95,22 @@ def make_handler(token):
             return secrets.compare_digest(self.headers.get("X-Boons-Token", ""), token)
         def _json(self, code, obj):
             body = json.dumps(obj).encode()
-            self.send_response(code); self.send_header("Content-Type", "application/json")
-            self.send_header("Content-Length", str(len(body))); self.end_headers(); self.wfile.write(body)
+            try:
+                self.send_response(code); self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body))); self.end_headers(); self.wfile.write(body)
+            except (BrokenPipeError, ConnectionResetError):
+                pass  # poller went away mid-hold; nothing to deliver to
         def do_GET(self):
-            if self.path == "/health": return self._json(200, {"ok": True, "service": "boons-tab-bridge"})
+            parsed = urllib.parse.urlparse(self.path)
+            if parsed.path == "/health": return self._json(200, {"ok": True, "service": "boons-tab-bridge"})
             if not self._auth(): return self._json(401, {"ok": False, "error": "bad token"})
-            if self.path == "/poll":
-                with _lock: cmd = _queue.pop(0) if _queue else None
+            if parsed.path == "/poll":
+                params = urllib.parse.parse_qs(parsed.query)
+                try:
+                    wait = clamp_poll_wait(params.get("wait", [None])[0])
+                except ValueError:
+                    return self._json(400, {"ok": False, "error": "bad wait"})
+                cmd = _next_command(wait)
                 return self._json(200, {"ok": True, "command": cmd})
             return self._json(404, {"ok": False, "error": "not found"})
         def do_POST(self):
@@ -45,18 +118,19 @@ def make_handler(token):
             try: data = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
             except Exception: return self._json(400, {"ok": False, "error": "bad json"})
             if self.path == "/result":
-                with _lock: _results[data.get("id")] = data.get("result")
+                _store_result(data.get("id"), data.get("result"))
                 return self._json(200, {"ok": True})
             if self.path == "/command":
                 cmd = {"id": uuid.uuid4().hex, "action": data.get("action"), "args": data.get("args") or {}}
-                with _lock: _queue.append(cmd)
-                deadline = time.time() + float(data.get("timeout", 30))
-                while time.time() < deadline:
-                    with _lock:
-                        if cmd["id"] in _results:
-                            return self._json(200, {"ok": True, "result": _results.pop(cmd["id"])})
-                    time.sleep(0.1)
-                return self._json(504, {"ok": False, "error": "extension did not answer (paused? Firefox closed? token mismatch?)"})
+                _queue_command(cmd)
+                try:
+                    timeout = float(data.get("timeout", DEFAULT_COMMAND_TIMEOUT))
+                except (TypeError, ValueError):
+                    timeout = DEFAULT_COMMAND_TIMEOUT
+                result = _await_result(cmd["id"], max(0.0, timeout))
+                if result is _NO_RESULT:
+                    return self._json(504, {"ok": False, "error": "extension did not answer (paused? browser closed? token mismatch?)"})
+                return self._json(200, {"ok": True, "result": result})
             return self._json(404, {"ok": False, "error": "not found"})
     return H
 
@@ -68,7 +142,7 @@ def serve(port=PORT):
     srv.serve_forever()
 
 
-def call(action, args=None, timeout=30, port=PORT):
+def call(action, args=None, timeout=DEFAULT_COMMAND_TIMEOUT, port=PORT):
     token = os.environ.get("BOONS_TAB_TOKEN", "")
     if not token: sys.exit("Set BOONS_TAB_TOKEN to the token printed by `bridge.py serve`.")
     req = urllib.request.Request(f"http://{HOST}:{port}/command",

@@ -27,16 +27,14 @@ on your device. Command results are sent only to the token-authenticated
 bridge on your own machine (`127.0.0.1`). There is no cloud service, no
 analytics, no tracking, no advertising, and no sale or sharing of user data.
 
-The optional `boons_files.py` companion is a separate local program, not
-part of the extension. When you enable it, file contents from folders you
-approved are sent only to that companion on your own machine
-(`127.0.0.1`), with an audit log kept locally.
 
 ## Limited Use
 
 Our use of information received from the extension adheres to the Chrome
 Web Store User Data Policy, including the Limited Use requirements. Data is
 used only to provide the local tab-control features described above.
+
+The `alarms` permission is used only for a local watchdog timer that wakes the extension's background script so it can check your localhost bridge while tab control is enabled. It collects and sends no data.
 
 Pause or uninstall the extension at any time to stop it. Removing the
 extension removes its browser local storage according to your browser's

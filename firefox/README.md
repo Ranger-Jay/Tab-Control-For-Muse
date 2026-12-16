@@ -1,5 +1,7 @@
 # Tab Control for Muse
 
+Version 1.0.3 local candidate: long-polling bridge plus an alarms watchdog so Manifest V3 background sleep does not stop tab control. Store listings are still v1.0.2 in review.
+
 Lightweight, **free and open-source** (MIT, see `LICENSE`) tab control so a
 local orchestrator agent — Boons, or any CLI agent in CLI Crew Buddy — can
 drive Firefox tabs the way Muse's extension drives Chrome. Built Firefox

@@ -16,6 +16,8 @@ RAM guidance, demonstrated: **8 GB can run 3 agents, laggy. 16 GB fine. 32 GB fo
 
 Built and tested 15 Dec 2026 on Firefox 162: ping, list tabs, open a page, and read its text, all through the local bridge. 71 of 71 checks passed in the CLI Crew Buddy gate.
 
+Local v1.0.3 candidate (not yet submitted): sleep fix with long-polling bridge plus alarms watchdog, live-verified on Nexus Firefox Dec 16, 2026 after about 10 minutes untouched (list answered in 0.323s, no toggle wake-up). The store listings below are still v1.0.2 in review.
+
 ## Safety first
 
 - **Paused by default.** Nothing happens until you enable it in the popup.
@@ -50,9 +52,9 @@ Full help: `python3 bridge.py --help`
 
 | Browser | Status |
 |---|---|
-| Firefox | 🟡 [AMO listing](https://addons.mozilla.org/en-US/firefox/addon/tab-control-for-muse/) v1.0.2 awaiting review, not live until Mozilla approves it. `firefox/` package |
-| Chrome | 🟡 `chromium/` MV3 service-worker package. Chrome Web Store v1.0.2 pending review. Public listing link will be added when Google publishes it |
-| Edge / Brave / Opera / Vivaldi | 🟡 Same Chromium package. Edge Add-ons v1.0.0 in review under the internal name Boons Tab Control, rename update pending. Public listing link will be added when Microsoft publishes it |
+| Firefox | 🟡 [AMO listing](https://addons.mozilla.org/en-US/firefox/addon/tab-control-for-muse/), v1.0.2 awaiting review |
+| Chrome | 🟡 Chrome Web Store v1.0.2 pending review, public link after approval |
+| Edge / Brave / Opera / Vivaldi | 🟡 Microsoft Edge Add-ons in review, public link after approval |
 | Safari | Phase 2 |
 | DuckDuckGo | ❌ No third-party extensions by design. Use Firefox, Chrome, Edge, Brave, or Safari |
 
