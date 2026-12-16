@@ -1,6 +1,6 @@
 # Tab Control for Muse
 
-Version 1.0.3 local candidate: long-polling bridge plus an alarms watchdog so Manifest V3 background sleep does not stop tab control. Store listings are still v1.0.2 in review.
+Version 1.0.4 local candidate: popup bridge/token autosave on paste/typing, on top of the v1.0.3 sleep fix (live-verified on Nexus Firefox Dec 16, 2026). Store listings are still v1.0.2 in review.
 
 Lightweight, **free and open-source** (MIT, see `LICENSE`) tab control so a
 local orchestrator agent — Boons, or any CLI agent in CLI Crew Buddy — can
