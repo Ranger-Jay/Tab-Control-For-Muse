@@ -1,10 +1,10 @@
-# 🐝 Boons Tab Control
+# Tab Control for Muse
 
 **Free, open-source tab control for your local AI orchestrator.**
 
-Firefox had no first-party way for a local agent to drive tabs. So we built one tonight, verified it live, and open-sourced it.
+Firefox had no first-party way for a local agent to drive tabs. So we built one, verified it live, and open-sourced it. Built by Jay and Boons at Buddy Research Labs. Independent project, not a Meta product.
 
-![Boons Tab Control](screenshot-1.png)
+![Tab Control for Muse](screenshot-1.png)
 
 ## Why
 
@@ -50,9 +50,9 @@ Full help: `python3 bridge.py --help`
 
 | Browser | Status |
 |---|---|
-| Firefox | ✅ First, `firefox/` package, AMO submission |
-| Chrome | 🟡 `chromium/` MV3 service-worker package, Web Store submission |
-| Edge / Brave / Opera / Vivaldi | 🟡 Same Chromium package, Edge Add-ons submission |
+| Firefox | 🟡 `firefox/` package, AMO review |
+| Chrome | 🟡 `chromium/` MV3 service-worker package, Web Store draft |
+| Edge / Brave / Opera / Vivaldi | 🟡 Same Chromium package, Edge Add-ons review |
 | Safari | Phase 2 |
 | DuckDuckGo | ❌ No third-party extensions by design. Use Firefox, Chrome, Edge, Brave, or Safari |
 

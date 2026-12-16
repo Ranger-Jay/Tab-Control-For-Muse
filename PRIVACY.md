@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Boons Tab Control is a local browser-control extension. It is paused by
+Tab Control for Muse is a local browser-control extension. It is paused by
 default. Nothing is sent to Buddy Research Labs, a developer server, an
 analytics provider, or any other third party.
 
