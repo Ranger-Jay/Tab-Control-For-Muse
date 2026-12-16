@@ -1,5 +1,45 @@
 # Privacy Policy
 
-Boons Tab Control collects no data for the developer. No analytics, no tracking, no cloud. Settings and a short local action log are stored in browser local storage on your device. When you enable tab control and run the local bridge, tab titles/URLs and page text you direct it to read are sent only to that bridge on your own machine (127.0.0.1). Nothing is sent to Buddy Research Labs or any third party. Pause or uninstall anytime.
+Boons Tab Control is a local browser-control extension. It is paused by
+default. Nothing is sent to Buddy Research Labs, a developer server, an
+analytics provider, or any other third party.
 
-Contact: founder@buddyresearchlabs.com
+## Data the extension handles
+
+When you enable tab control, set a token, and run the companion bridge on
+your own computer, the extension handles only the data needed to carry out
+the structured tab commands you direct through that local bridge:
+
+- **Authentication information:** the bridge token you enter. It is stored
+  in browser local storage on your device and sent only in a header to the
+  bridge at `127.0.0.1` on the same computer.
+- **Web history:** the titles and URLs of your currently open tabs, when a
+  tab-list or page command asks for them. The extension does not read your
+  browser history database.
+- **Website content:** page text and visible-tab screenshots, only when a
+  command you direct asks the extension to read or capture them.
+- **User activity:** a short local log of extension action names, times,
+  and success or error status. The extension does not monitor your mouse,
+  keyboard, scrolling, or network activity.
+
+Settings, the token, and the action log are stored in browser local storage
+on your device. Command results are sent only to the token-authenticated
+bridge on your own machine (`127.0.0.1`). There is no cloud service, no
+analytics, no tracking, no advertising, and no sale or sharing of user data.
+
+The optional `boons_files.py` companion is a separate local program, not
+part of the extension. When you enable it, file contents from folders you
+approved are sent only to that companion on your own machine
+(`127.0.0.1`), with an audit log kept locally.
+
+## Limited Use
+
+Our use of information received from the extension adheres to the Chrome
+Web Store User Data Policy, including the Limited Use requirements. Data is
+used only to provide the local tab-control features described above.
+
+Pause or uninstall the extension at any time to stop it. Removing the
+extension removes its browser local storage according to your browser's
+normal extension-removal behavior.
+
+Contact: support@buddyresearchlabs.com
