@@ -5,12 +5,12 @@
       "96": "icons/icon-96.png"
     },
     "default_popup": "popup.html",
-    "default_title": "Boons Tab Control"
+    "default_title": "Tab Control for Muse"
   },
   "background": {
     "service_worker": "background.js"
   },
-  "description": "Lightweight, free and open-source tab control for a local CLI Crew Buddy orchestrator. Paused by default; localhost bridge only.",
+  "description": "Free open-source tab control for Muse orchestrators. Paused by default; localhost bridge only. By Buddy Research Labs.",
   "host_permissions": [
     "<all_urls>"
   ],
@@ -20,13 +20,13 @@
     "96": "icons/icon-96.png"
   },
   "manifest_version": 3,
-  "name": "Boons Tab Control",
+  "name": "Tab Control for Muse",
   "permissions": [
     "tabs",
     "activeTab",
     "scripting",
     "storage"
   ],
-  "version": "1.0.1",
+  "version": "1.0.2",
   "homepage_url": "https://github.com/Ranger-Jay/boons-tab-control"
 }

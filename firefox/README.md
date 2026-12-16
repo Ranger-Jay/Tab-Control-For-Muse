@@ -1,4 +1,4 @@
-# Boons Tab Control — Firefox extension
+# Tab Control for Muse
 
 Lightweight, **free and open-source** (MIT, see `LICENSE`) tab control so a
 local orchestrator agent — Boons, or any CLI agent in CLI Crew Buddy — can
