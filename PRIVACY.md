@@ -10,9 +10,14 @@ When you enable tab control, set a token, and run the companion bridge on
 your own computer, the extension handles only the data needed to carry out
 the structured tab commands you direct through that local bridge:
 
-- **Authentication information:** the bridge token you enter. It is stored
-  in browser local storage on your device and sent only in a header to the
-  bridge at `127.0.0.1` on the same computer.
+- **Authentication information:** the bridge token you enter. The popup
+  autosaves the bridge URL and token about 300 ms after typing or pasting,
+  trims accidental leading or trailing spaces and newlines so they never
+  become part of the saved token, and refuses non-localhost bridge URLs.
+  The token is stored in browser local storage on your device and sent only
+  in a header to the bridge at `127.0.0.1` on the same computer. The popup
+  confirms "Token saved" without showing the secret. Trim is paste hygiene,
+  not camouflage and not encryption.
 - **Web history:** the titles and URLs of your currently open tabs, when a
   tab-list or page command asks for them. The extension does not read your
   browser history database.
@@ -30,7 +35,7 @@ analytics, no tracking, no advertising, and no sale or sharing of user data.
 
 ## Limited Use
 
-Our use of information received from the extension adheres to the Chrome
+Use of information received from the extension adheres to the Chrome
 Web Store User Data Policy, including the Limited Use requirements. Data is
 used only to provide the local tab-control features described above.
 
