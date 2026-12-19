@@ -4,6 +4,13 @@ All notable changes to Tab Control for Muse are recorded here by version.
 
 I use one version per commit and one commit per version. A fix and a feature are separate versions. Tags are immutable once pushed.
 
+## v1.0.7, Dec 19, 2026, canonical homepage metadata
+
+- Updated Chromium and Firefox manifest `homepage_url` from the old repository slug to `https://github.com/Ranger-Jay/Tab-Control-For-Muse`.
+- Bumped both package manifests to 1.0.7.
+- Metadata only. No code, permissions, icons, popup, bridge, or behavior change.
+- Prepared for the Microsoft Edge rename and version catch-up submission. Chrome and Firefox store catch-up are separate submissions.
+
 ## v1.0.6, Dec 16, 2026, local docs candidate
 
 Status: local candidate, not pushed to GitHub and not submitted to any store yet.
