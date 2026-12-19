@@ -12,11 +12,9 @@ Tab Control for Muse lets a local orchestrator drive signed-in browser tabs thro
 
 Status as of Dec 16, 2026:
 
-- GitHub `main` is still the v1.0.2 era, at `e45455b` when this docs candidate was prepared.
-- Local candidate is v1.0.6, a docs-only Oracue standardization on top of v1.0.5. It has not been pushed to GitHub or submitted to any store yet.
-- v1.0.3 sleep fix, v1.0.4 popup autosave, and v1.0.5 Boons Bee Badge icon are local candidates verified live on Nexus Firefox on Dec 16, 2026. They are not store-live.
+- GitHub `main` carries v1.0.6. v1.0.3 sleep fix, v1.0.4 popup autosave, v1.0.5 Boons Bee Badge icon, and v1.0.6 docs were each cut as their own version and verified or prepared on Nexus Firefox on Dec 16, 2026.
 - Firefox: v1.0.2 live on [Mozilla Add-ons](https://addons.mozilla.org/en-US/firefox/addon/tab-control-for-muse/).
-- Chrome: v1.0.2 live on the [Chrome Web Store](https://chrome.google.com/webstore/detail/cmimpigglcfeempjflinkenmdagidnkd).
+- Chrome: v1.0.2 live on the [Chrome Web Store](https://chrome.google.com/webstore/detail/cmimpigglcfeempjflinkenmdagidnkd), still with the old striped-circle icon. v1.0.6 with the Boons Bee Badge icon was submitted Dec 18, 2026 and is pending review, with automatic publishing after approval. The bee icon is not on Chrome yet.
 - Edge: v1.0.0 live on Microsoft Edge Add-ons as [Boons Tab Control](https://microsoftedge.microsoft.com/addons/detail/boons-tab-control/afjhibalgflfbbggfikljfeamnnklifj). Rename to Tab Control for Muse and version catch-up are still pending.
 - Safari: phase 2. I am not paying Apple $99 per year for this yet.
 - DuckDuckGo: no third-party extensions by design.
@@ -165,9 +163,9 @@ Plain JavaScript runs in the browser. Python standard library runs the local bri
 
 | Browser | Package | Status |
 |---|---|---|
-| Firefox | `firefox/` | v1.0.2 live on [Mozilla Add-ons](https://addons.mozilla.org/en-US/firefox/addon/tab-control-for-muse/). v1.0.3 to v1.0.6 are local candidates verified or prepared on Nexus, not store-live |
-| Chrome | `chromium/` | v1.0.2 live on the [Chrome Web Store](https://chrome.google.com/webstore/detail/cmimpigglcfeempjflinkenmdagidnkd) |
-| Edge | `chromium/` | v1.0.0 live on [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/boons-tab-control/afjhibalgflfbbggfikljfeamnnklifj) under internal name Boons Tab Control. Rename update pending |
+| Firefox | `firefox/` | v1.0.2 live on [Mozilla Add-ons](https://addons.mozilla.org/en-US/firefox/addon/tab-control-for-muse/). v1.0.3 to v1.0.6 are on GitHub, verified or prepared on Nexus, not store-live on Firefox yet |
+| Chrome | `chromium/` | v1.0.2 live on the [Chrome Web Store](https://chrome.google.com/webstore/detail/cmimpigglcfeempjflinkenmdagidnkd) with the old striped-circle icon. v1.0.6 Bee Badge update pending review |
+| Edge | `chromium/` | v1.0.0 live on [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/boons-tab-control/afjhibalgflfbbggfikljfeamnnklifj) under the old Boons Tab Control name. Rename to Tab Control for Muse and version catch-up still owed |
 | Brave, Opera, Vivaldi | `chromium/` | Same Chromium package shape. Live idle behavior not yet verified in those browsers |
 | Safari | Not yet | Phase 2 |
 | DuckDuckGo | Not supported | No third-party extensions by design |
@@ -230,11 +228,11 @@ Tags are immutable once pushed. History is preserved. I do not squash release hi
 |---|---|---|---|
 | v1.0.0 | Dec 15, 2026 | First public extension and bridge package | Firefox live check Dec 15, 2026 |
 | v1.0.1 | Dec 15, 2026 | Removed unused alarms permission for Chrome draft | Package rebuild and syntax checks |
-| v1.0.2 | Dec 16, 2026 | Renamed public product to Tab Control for Muse, refreshed screenshots and store packages | Chrome and AMO submissions in review. Nexus list, open, and text passed after wake workaround. GitHub main era at docs preparation |
-| v1.0.3 | Dec 16, 2026 | Manifest V3 sleep fix with long-polling and alarms watchdog | Local candidate. Nexus Firefox idle test passed, list 3 tabs in 0.323 seconds after about 10 minutes untouched, no toggle. Not pushed or submitted yet |
-| v1.0.4 | Dec 16, 2026 | Popup autosave for bridge URL and token, with trim and remote bridge refusal | Local candidate. Nexus Firefox live pass, Token saved status while ON, list 3 tabs in 0.141 seconds. Not pushed or submitted yet |
-| v1.0.5 | Dec 16, 2026 | Boons Bee Badge icon tribute, headset bee replacing striped circle | Local candidate. Nexus Firefox Enabled list and Extensions menu showed bee, list 4 tabs in 0.304 seconds. Not pushed or submitted yet |
-| v1.0.6 | Dec 16, 2026 | Oracue docs standardization: README, changelog, security, contributing, package docs | Local docs candidate. No code behavior change. Not pushed or submitted yet |
+| v1.0.2 | Dec 16, 2026 | Renamed public product to Tab Control for Muse, refreshed screenshots and store packages | Live on Chrome and Firefox. Nexus list, open, and text passed after wake workaround |
+| v1.0.3 | Dec 16, 2026 | Manifest V3 sleep fix with long-polling and alarms watchdog | On GitHub. Nexus Firefox idle test passed, list 3 tabs in 0.323 seconds after about 10 minutes untouched, no toggle. Included in the Chrome v1.0.6 package pending review |
+| v1.0.4 | Dec 16, 2026 | Popup autosave for bridge URL and token, with trim and remote bridge refusal | On GitHub. Nexus Firefox live pass, Token saved status while ON, list 3 tabs in 0.141 seconds. Included in the Chrome v1.0.6 package pending review |
+| v1.0.5 | Dec 16, 2026 | Boons Bee Badge icon tribute, headset bee replacing striped circle | On GitHub. Nexus Firefox Enabled list and Extensions menu showed bee, list 4 tabs in 0.304 seconds. Bee icon submitted to Chrome in v1.0.6, pending review |
+| v1.0.6 | Dec 16, 2026 | Oracue docs standardization: README, changelog, security, contributing, package docs | On GitHub. No code behavior change. Submitted to Chrome Dec 18, 2026, pending review |
 
 ## Testing
 
@@ -285,8 +283,8 @@ I would rather earn adoption and trust with a useful free extension, then charge
 
 ## Gaps and next work
 
-- Push v1.0.3, v1.0.4, v1.0.5, and v1.0.6 to GitHub as separate versions with separate commits and tags, after Jay approval.
-- Decide store resubmission timing. Updating packages already in review can reset review and needs updated permission justification for `alarms`.
+- Watch for Chrome v1.0.6 approval and publication, then verify the Bee Badge icon on the public listing.
+- Submit the Firefox v1.0.6 package to Mozilla Add-ons after the v1.0.2 approval settles.
 - Timed-out queued command expiry as its own version.
 - Manifest homepage canonical URL and metadata cleanup as its own version.
 - License scope clarification as its own docs or legal decision. GitHub may report NOASSERTION while the scope note remains.
