@@ -15,7 +15,7 @@ Status as of Dec 16, 2026:
 - GitHub `main` is still the v1.0.2 era, at `e45455b` when this docs candidate was prepared.
 - Local candidate is v1.0.6, a docs-only Oracue standardization on top of v1.0.5. It has not been pushed to GitHub or submitted to any store yet.
 - v1.0.3 sleep fix, v1.0.4 popup autosave, and v1.0.5 Boons Bee Badge icon are local candidates verified live on Nexus Firefox on Dec 16, 2026. They are not store-live.
-- Firefox: v1.0.2 awaiting Mozilla AMO review. The listing is not public yet.
+- Firefox: v1.0.2 live on [Mozilla Add-ons](https://addons.mozilla.org/en-US/firefox/addon/tab-control-for-muse/).
 - Chrome: v1.0.2 live on the [Chrome Web Store](https://chrome.google.com/webstore/detail/cmimpigglcfeempjflinkenmdagidnkd).
 - Edge: v1.0.0 live on Microsoft Edge Add-ons as [Boons Tab Control](https://microsoftedge.microsoft.com/addons/detail/boons-tab-control/afjhibalgflfbbggfikljfeamnnklifj). Rename to Tab Control for Muse and version catch-up are still pending.
 - Safari: phase 2. I am not paying Apple $99 per year for this yet.
@@ -165,7 +165,7 @@ Plain JavaScript runs in the browser. Python standard library runs the local bri
 
 | Browser | Package | Status |
 |---|---|---|
-| Firefox | `firefox/` | v1.0.2 awaiting AMO review. v1.0.3 to v1.0.6 are local candidates verified or prepared on Nexus, not store-live |
+| Firefox | `firefox/` | v1.0.2 live on [Mozilla Add-ons](https://addons.mozilla.org/en-US/firefox/addon/tab-control-for-muse/). v1.0.3 to v1.0.6 are local candidates verified or prepared on Nexus, not store-live |
 | Chrome | `chromium/` | v1.0.2 live on the [Chrome Web Store](https://chrome.google.com/webstore/detail/cmimpigglcfeempjflinkenmdagidnkd) |
 | Edge | `chromium/` | v1.0.0 live on [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/boons-tab-control/afjhibalgflfbbggfikljfeamnnklifj) under internal name Boons Tab Control. Rename update pending |
 | Brave, Opera, Vivaldi | `chromium/` | Same Chromium package shape. Live idle behavior not yet verified in those browsers |
