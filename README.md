@@ -10,12 +10,12 @@ Tab Control for Muse lets a local orchestrator drive signed-in browser tabs thro
 
 ## Status
 
-Status as of Dec 19, 2026:
+Status as of Dec 20, 2026:
 
 - GitHub `main` carries v1.0.7. v1.0.3 sleep fix, v1.0.4 popup autosave, v1.0.5 Boons Bee Badge icon, v1.0.6 docs, and v1.0.7 canonical homepage metadata were each cut as their own version.
 - Firefox: v1.0.2 live on [Mozilla Add-ons](https://addons.mozilla.org/en-US/firefox/addon/tab-control-for-muse/).
 - Chrome: v1.0.6 live on the [Chrome Web Store](https://chrome.google.com/webstore/detail/cmimpigglcfeempjflinkenmdagidnkd) with the Boons Bee Badge icon, published Dec 19, 2026.
-- Edge: v1.0.0 live on Microsoft Edge Add-ons as [Boons Tab Control](https://microsoftedge.microsoft.com/addons/detail/boons-tab-control/afjhibalgflfbbggfikljfeamnnklifj). Rename to Tab Control for Muse and version catch-up are still pending.
+- Edge: v1.0.7 live on [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/tab-control-for-muse/afjhibalgflfbbggfikljfeamnnklifj) as Tab Control for Muse, listing updated Dec 19, 2026.
 - Safari: phase 2. I am not paying Apple $99 per year for this yet.
 - DuckDuckGo: no third-party extensions by design.
 
@@ -165,7 +165,7 @@ Plain JavaScript runs in the browser. Python standard library runs the local bri
 |---|---|---|
 | Firefox | `firefox/` | v1.0.2 live on [Mozilla Add-ons](https://addons.mozilla.org/en-US/firefox/addon/tab-control-for-muse/). v1.0.3 to v1.0.7 are on GitHub, verified or prepared on Nexus, not store-live on Firefox yet |
 | Chrome | `chromium/` | v1.0.6 live on the [Chrome Web Store](https://chrome.google.com/webstore/detail/cmimpigglcfeempjflinkenmdagidnkd) with the Boons Bee Badge icon, published Dec 19, 2026 |
-| Edge | `chromium/` | v1.0.0 live on [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/boons-tab-control/afjhibalgflfbbggfikljfeamnnklifj) under the old Boons Tab Control name. Rename to Tab Control for Muse and version catch-up still owed |
+| Edge | `chromium/` | v1.0.7 live on [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/tab-control-for-muse/afjhibalgflfbbggfikljfeamnnklifj) as Tab Control for Muse, listing updated Dec 19, 2026 |
 | Brave, Opera, Vivaldi | `chromium/` | Same Chromium package shape. Live idle behavior not yet verified in those browsers |
 | Safari | Not yet | Phase 2 |
 | DuckDuckGo | Not supported | No third-party extensions by design |
@@ -233,7 +233,7 @@ Tags are immutable once pushed. History is preserved. I do not squash release hi
 | v1.0.4 | Dec 16, 2026 | Popup autosave for bridge URL and token, with trim and remote bridge refusal | On GitHub. Nexus Firefox live pass, Token saved status while ON, list 3 tabs in 0.141 seconds. Included in the Chrome v1.0.6 package, live Dec 19, 2026 |
 | v1.0.5 | Dec 16, 2026 | Boons Bee Badge icon tribute, headset bee replacing striped circle | On GitHub. Nexus Firefox Enabled list and Extensions menu showed bee, list 4 tabs in 0.304 seconds. Bee icon live on Chrome in v1.0.6, published Dec 19, 2026 |
 | v1.0.6 | Dec 16, 2026 | Oracue docs standardization: README, changelog, security, contributing, package docs | On GitHub. No code behavior change. Submitted to Chrome Dec 18, 2026, published live Dec 19, 2026 |
-| v1.0.7 | Dec 19, 2026 | Canonical homepage URL in Chromium and Firefox manifests | On GitHub. Metadata only, no code behavior change. Prepared for Edge rename submission; Chrome and Firefox store catch-up separate |
+| v1.0.7 | Dec 19, 2026 | Canonical homepage URL in Chromium and Firefox manifests | On GitHub. Metadata only, no code behavior change. Submitted for Edge rename Dec 19, 2026, published live on Microsoft Edge Add-ons as Tab Control for Muse v1.0.7 (listing updated Dec 19, 2026); Chrome and Firefox store catch-up separate |
 
 ## Testing
 
@@ -286,7 +286,6 @@ I would rather earn adoption and trust with a useful free extension, then charge
 - Submit the Firefox v1.0.7 package to Mozilla Add-ons after the v1.0.2 approval settles.
 - Timed-out queued command expiry as its own version.
 - License scope clarification as its own docs or legal decision. GitHub may report NOASSERTION while the scope note remains.
-- Edge rename to Tab Control for Muse and version catch-up now that Microsoft has published v1.0.0.
 - Chromium live idle verification in Chrome, Edge, or Brave.
 - Safari phase 2 decision.
 - Optional local file companion publication decision.
