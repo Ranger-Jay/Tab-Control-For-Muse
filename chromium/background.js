@@ -149,8 +149,11 @@ function sleepInterruptible(ms) {
 }
 
 async function fetchWithTimeout(url, options, timeoutMs) {
+  // Never interruptible by config change: aborting a poll can lose a
+  // command the bridge already dequeued, and aborting /result loses the
+  // answer. Only backoff sleeps are interruptible; the loop re-reads cfg
+  // next cycle (bounded by the 25s long-poll).
   const controller = new AbortController();
-  currentAbort = controller;
   let timedOut = false;
   const timer = setTimeout(() => { timedOut = true; controller.abort(); }, timeoutMs);
   try {
@@ -160,7 +163,6 @@ async function fetchWithTimeout(url, options, timeoutMs) {
     throw e;
   } finally {
     clearTimeout(timer);
-    if (currentAbort === controller) currentAbort = null;
   }
 }
 
@@ -179,7 +181,10 @@ async function pollOnce() {
   }
   const data = await res.json();
   if (!data.command) return "idle";
-  const result = await runCommand(data.command);
+  await loadCfg();
+  const result = (!cfg.enabled || !cfg.token)
+    ? { ok: false, error: "tab control paused before command ran" }
+    : await runCommand(data.command);
   const posted = await fetchWithTimeout(base + "/result", {
     method: "POST",
     headers: { "Content-Type": "application/json", ...headers },

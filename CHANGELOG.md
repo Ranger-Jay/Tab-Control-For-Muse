@@ -4,6 +4,12 @@ All notable changes to Tab Control for Muse are recorded here by version.
 
 I use one version per commit and one commit per version. A fix and a feature are separate versions. Tags are immutable once pushed.
 
+## v1.0.8, Dec 21, 2026, in-flight commands survive config change
+
+- Poll and result fetches are no longer aborted by token/bridge edits or popup toggles, so a dequeued command and its result cannot be dropped.
+- If paused while a command was in flight, an explicit paused error result is posted instead of hanging the CLI.
+- Only backoff sleeps remain interruptible; config is re-read next cycle.
+
 ## v1.0.7, Dec 19, 2026, canonical homepage metadata
 
 - Updated Chromium and Firefox manifest `homepage_url` from the old repository slug to `https://github.com/Ranger-Jay/Tab-Control-For-Muse`.

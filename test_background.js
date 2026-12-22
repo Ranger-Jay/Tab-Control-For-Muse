@@ -212,7 +212,12 @@ async function testChromiumShimLoads() {
   await testAuthBackoffAndTokenFixRestart();
   await testDisabledStaysQuietThenEnableWakes();
   await testChromiumShimLoads();
-  console.log("test_background.js: all 5 scenarios passed");
+  for (const f of ["firefox/background.js","chromium/background.js"]) {
+  const src = fs.readFileSync(path.join(__dirname,f),"utf8");
+  assert.ok(!src.includes("currentAbort = controller;\n  let timedOut"), f+" fetch not config-abortable");
+  assert.ok(src.includes("paused before command ran"), f+" paused result posted, CLI not hung");
+}
+console.log("test_background.js: all scenarios passed");
 })().catch(err => {
   console.error(err);
   process.exit(1);
