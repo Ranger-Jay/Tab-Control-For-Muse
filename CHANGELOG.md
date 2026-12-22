@@ -4,6 +4,12 @@ All notable changes to Tab Control for Muse are recorded here by version.
 
 I use one version per commit and one commit per version. A fix and a feature are separate versions. Tags are immutable once pushed.
 
+## v1.0.10, Dec 21, 2026, bridge request validation hardening
+
+- Non-object JSON returns 400 instead of raising AttributeError.
+- Token header compared as UTF-8 bytes; non-ASCII headers return 401 instead of raising TypeError.
+- Command timeout must be finite and is capped to 1-300 seconds.
+
 ## v1.0.9, Dec 21, 2026, screenshot rejects background tabs
 
 - captureVisibleTab only captures the active tab, so a background tabId now returns a clear error instead of the wrong tab's screenshot mislabeled with that tabId.

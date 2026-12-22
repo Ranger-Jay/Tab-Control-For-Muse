@@ -162,5 +162,23 @@ class BridgeLongPollTest(unittest.TestCase):
         self.assertLess(time.monotonic() - started, 3)
 
 
+class BridgeValidationTest(unittest.TestCase):
+    def test_clamp_command_timeout(self):
+        self.assertEqual(bridge.clamp_command_timeout("inf"), bridge.DEFAULT_COMMAND_TIMEOUT)
+        self.assertEqual(bridge.clamp_command_timeout(float("nan")), bridge.DEFAULT_COMMAND_TIMEOUT)
+        self.assertEqual(bridge.clamp_command_timeout(99999), 300.0)
+        self.assertEqual(bridge.clamp_command_timeout(0), 1.0)
+        self.assertEqual(bridge.clamp_command_timeout("junk"), bridge.DEFAULT_COMMAND_TIMEOUT)
+
+    def test_non_object_json_is_400(self):
+        srv = ThreadingHTTPServer(("127.0.0.1", 0), bridge.make_handler(TOKEN))
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        try:
+            status, body = request(srv.server_address[1], "/command", payload=[1, 2])
+            self.assertEqual(status, 400)
+        finally:
+            srv.shutdown(); srv.server_close()
+
+
 if __name__ == "__main__":
     unittest.main()

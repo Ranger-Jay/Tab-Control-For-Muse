@@ -22,7 +22,7 @@ Security: binds 127.0.0.1 only, every request needs the token, the
 extension is paused until the user enables it in the popup, and only
 structured actions exist (no arbitrary JS eval endpoint).
 """
-import argparse, base64, json, os, secrets, sys, threading, time, urllib.parse, urllib.request, uuid
+import argparse, base64, json, math, os, secrets, sys, threading, time, urllib.parse, urllib.request, uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 HOST, PORT = "127.0.0.1", 8765
@@ -51,6 +51,19 @@ def clamp_poll_wait(raw):
     if wait != wait:  # NaN
         raise ValueError("wait must be a number")
     return max(0.0, min(MAX_POLL_WAIT, wait))
+
+
+MAX_COMMAND_TIMEOUT = 300.0
+
+def clamp_command_timeout(raw):
+    """Finite command timeout in [1, 300]s; inf/NaN/garbage use default."""
+    try:
+        timeout = float(raw)
+    except (TypeError, ValueError):
+        return DEFAULT_COMMAND_TIMEOUT
+    if not math.isfinite(timeout):
+        return DEFAULT_COMMAND_TIMEOUT
+    return max(1.0, min(MAX_COMMAND_TIMEOUT, timeout))
 
 
 def _next_command(wait):
@@ -92,7 +105,11 @@ def make_handler(token):
     class H(BaseHTTPRequestHandler):
         def log_message(self, *a): pass
         def _auth(self):
-            return secrets.compare_digest(self.headers.get("X-Boons-Token", ""), token)
+            try:
+                got = self.headers.get("X-Boons-Token", "").encode("utf-8")
+            except (UnicodeEncodeError, AttributeError):
+                return False
+            return secrets.compare_digest(got, token.encode("utf-8"))
         def _json(self, code, obj):
             body = json.dumps(obj).encode()
             try:
@@ -117,17 +134,16 @@ def make_handler(token):
             if not self._auth(): return self._json(401, {"ok": False, "error": "bad token"})
             try: data = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
             except Exception: return self._json(400, {"ok": False, "error": "bad json"})
+            if not isinstance(data, dict):
+                return self._json(400, {"ok": False, "error": "json object required"})
             if self.path == "/result":
                 _store_result(data.get("id"), data.get("result"))
                 return self._json(200, {"ok": True})
             if self.path == "/command":
                 cmd = {"id": uuid.uuid4().hex, "action": data.get("action"), "args": data.get("args") or {}}
                 _queue_command(cmd)
-                try:
-                    timeout = float(data.get("timeout", DEFAULT_COMMAND_TIMEOUT))
-                except (TypeError, ValueError):
-                    timeout = DEFAULT_COMMAND_TIMEOUT
-                result = _await_result(cmd["id"], max(0.0, timeout))
+                timeout = clamp_command_timeout(data.get("timeout", DEFAULT_COMMAND_TIMEOUT))
+                result = _await_result(cmd["id"], timeout)
                 if result is _NO_RESULT:
                     return self._json(504, {"ok": False, "error": "extension did not answer (paused? browser closed? token mismatch?)"})
                 return self._json(200, {"ok": True, "result": result})
