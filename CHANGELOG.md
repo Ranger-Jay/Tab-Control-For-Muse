@@ -4,6 +4,10 @@ All notable changes to Tab Control for Muse are recorded here by version.
 
 I use one version per commit and one commit per version. A fix and a feature are separate versions. Tags are immutable once pushed.
 
+## v1.0.9, Dec 21, 2026, screenshot rejects background tabs
+
+- captureVisibleTab only captures the active tab, so a background tabId now returns a clear error instead of the wrong tab's screenshot mislabeled with that tabId.
+
 ## v1.0.8, Dec 21, 2026, in-flight commands survive config change
 
 - Poll and result fetches are no longer aborted by token/bridge edits or popup toggles, so a dequeued command and its result cannot be dropped.

@@ -217,6 +217,10 @@ async function testChromiumShimLoads() {
   assert.ok(!src.includes("currentAbort = controller;\n  let timedOut"), f+" fetch not config-abortable");
   assert.ok(src.includes("paused before command ran"), f+" paused result posted, CLI not hung");
 }
+for (const f of ["firefox/background.js","chromium/background.js"]) {
+  const src = fs.readFileSync(path.join(__dirname,f),"utf8");
+  assert.ok(src.includes("screenshot needs the active tab"), f+" screenshot rejects background tab");
+}
 console.log("test_background.js: all scenarios passed");
 })().catch(err => {
   console.error(err);

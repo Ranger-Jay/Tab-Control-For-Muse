@@ -108,6 +108,7 @@ const COMMANDS = {
     return tabInfo(await browser.tabs.update(t.id, { url: checkUrl(a.url), active: true })); },
   "tabs.reload": async a => { const t = await targetTab(a); await browser.tabs.reload(t.id); return { ok: true, reloaded: t.id }; },
   "tabs.screenshot": async a => { const t = await targetTab(a);
+    if (!t.active) throw new Error("screenshot needs the active tab; activate tab " + t.id + " first");
     const dataUrl = await browser.tabs.captureVisibleTab(t.windowId, { format: "png" });
     return { ok: true, tabId: t.id, dataUrl }; },
   "page.text": async a => { const t = await targetTab(a);
