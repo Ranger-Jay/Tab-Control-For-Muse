@@ -27,6 +27,7 @@ const ALARM_NAME = "boons-tab-control-watchdog";
 const ALARM_PERIOD_MINUTES = 0.5;
 let cfg = { ...DEFAULTS };
 let loopRunning = false;
+let restartRequested = false;
 let currentAbort = null; // AbortController for the in-flight poll or sleep
 
 async function loadCfg() {
@@ -132,8 +133,8 @@ const COMMANDS = {
 async function runCommand(cmd) {
   const fn = COMMANDS[cmd && cmd.action];
   if (!fn) return { ok: false, error: "unknown action: " + (cmd && cmd.action) };
-  try { const r = await fn(cmd.args || {}); await logEvent(cmd.action + " ok"); return r; }
-  catch (e) { await logEvent(cmd.action + " error: " + e.message); return { ok: false, error: String(e.message || e) }; }
+  try { const r = await fn(cmd.args || {}); try { await logEvent(cmd.action + " ok"); } catch (_) {} return r; }
+  catch (e) { try { await logEvent(cmd.action + " error: " + e.message); } catch (_) {} return { ok: false, error: String(e.message || e) }; }
 }
 
 function sleepInterruptible(ms) {
@@ -248,11 +249,15 @@ async function pollLoop() {
 }
 
 function startLoop() {
-  if (loopRunning) return;
+  if (loopRunning) { restartRequested = true; return; }
   loopRunning = true;
   pollLoop()
     .catch(() => { /* loop restarts on next alarm/storage/startup event */ })
-    .finally(() => { loopRunning = false; });
+    .finally(() => {
+      loopRunning = false;
+      // Re-enable that landed mid-exit must not be lost.
+      if (restartRequested) { restartRequested = false; startLoop(); }
+    });
 }
 
 function wakeForConfigChange() {

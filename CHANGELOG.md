@@ -4,6 +4,11 @@ All notable changes to Tab Control for Muse are recorded here by version.
 
 I use one version per commit and one commit per version. A fix and a feature are separate versions. Tags are immutable once pushed.
 
+## v1.0.17, Dec 21, 2026, loop restart race and log isolation
+
+- Re-enabling mid loop-exit queues a restart instead of being lost.
+- logEvent failures are isolated and cannot mark a succeeded command as failed.
+
 ## v1.0.16, Dec 21, 2026, flush popup save on close
 
 - Pending debounced popup save flushes on blur, pagehide, and visibility hidden, so pasting a token and immediately closing the popup no longer loses it.
