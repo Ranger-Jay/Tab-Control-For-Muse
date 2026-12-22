@@ -4,6 +4,10 @@ All notable changes to Tab Control for Muse are recorded here by version.
 
 I use one version per commit and one commit per version. A fix and a feature are separate versions. Tags are immutable once pushed.
 
+## v1.0.13, Dec 21, 2026, block file URLs
+
+- tabs.open/navigate now allow only http/https (and about:blank); file: URLs are blocked so a bridge command cannot open local files.
+
 ## v1.0.12, Dec 21, 2026, optional browser target for shared bridge
 
 - Extensions poll with a client ID (chromium/firefox); CLI `--browser chromium|firefox` targets one browser so commands are not split randomly when both poll one bridge. Untargeted commands still go to any poller.

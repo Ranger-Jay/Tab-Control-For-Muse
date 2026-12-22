@@ -47,8 +47,8 @@ function checkUrl(url) {
   if (!url || typeof url !== "string") throw new Error("url required");
   if (/^(about|moz-extension|chrome|view-source|data|javascript):/i.test(url) && url !== "about:blank")
     throw new Error("privileged URL blocked: " + url.split(":")[0] + ":");
-  if (!/^(https?|file):/i.test(url) && url !== "about:blank")
-    throw new Error("only http/https/file URLs allowed");
+  if (!/^https?:/i.test(url) && url !== "about:blank")
+    throw new Error("only http/https URLs allowed");
   return url;
 }
 async function targetTab(args) {

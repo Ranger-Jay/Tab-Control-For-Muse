@@ -221,6 +221,10 @@ for (const f of ["firefox/background.js","chromium/background.js"]) {
   const src = fs.readFileSync(path.join(__dirname,f),"utf8");
   assert.ok(src.includes("screenshot needs the active tab"), f+" screenshot rejects background tab");
 }
+for (const f of ["firefox/background.js","chromium/background.js"]) {
+  const src = fs.readFileSync(path.join(__dirname,f),"utf8");
+  assert.ok(!src.includes("https?|file"), f+" file: URLs blocked");
+}
 console.log("test_background.js: all scenarios passed");
 })().catch(err => {
   console.error(err);
