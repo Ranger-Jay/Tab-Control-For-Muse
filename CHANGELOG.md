@@ -4,6 +4,11 @@ All notable changes to Tab Control for Muse are recorded here by version.
 
 I use one version per commit and one commit per version. A fix and a feature are separate versions. Tags are immutable once pushed.
 
+## v1.0.15, Dec 21, 2026, bridge CLI polish
+
+- Clean 'bridge not running' error instead of a URLError traceback.
+- Tab ID 0 is treated as a real tab (`is not None`), not as missing.
+
 ## v1.0.14, Dec 21, 2026, avoid double submit on type --submit
 
 - page.type submit now uses form.requestSubmit() when a form exists, otherwise a single Enter keydown, never both.

@@ -179,6 +179,8 @@ def call(action, args=None, timeout=DEFAULT_COMMAND_TIMEOUT, port=PORT, target=N
         with urllib.request.urlopen(req, timeout=timeout + 5) as r: return json.loads(r.read())
     except urllib.error.HTTPError as e:
         return json.loads(e.read() or b'{"ok":false,"error":"http error"}')
+    except urllib.error.URLError:
+        sys.exit("Bridge not running. Start it with: python3 bridge.py serve")
 
 
 def main():
@@ -202,20 +204,20 @@ def main():
     if a.cmd in simple: out = call(simple[a.cmd], port=a.port, target=a.browser)
     elif a.cmd in ("open", "navigate"):
         out = call("tabs.open" if a.cmd == "open" else "tabs.navigate",
-                   {"url": a.url, **({"tabId": a.tab} if a.tab else {})}, port=a.port, target=a.browser)
+                   {"url": a.url, **({"tabId": a.tab} if a.tab is not None else {})}, port=a.port, target=a.browser)
     elif a.cmd in ("close", "activate", "reload", "text"):
         act = {"close": "tabs.close", "activate": "tabs.activate", "reload": "tabs.reload", "text": "page.text"}[a.cmd]
-        out = call(act, {"tabId": a.tab} if a.tab else {}, port=a.port, target=a.browser)
+        out = call(act, {"tabId": a.tab} if a.tab is not None else {}, port=a.port, target=a.browser)
     elif a.cmd == "click":
         out = call("page.click", {"selector": a.selector or "", "text": a.text or "",
-                                  **({"tabId": a.tab} if a.tab else {})}, port=a.port, target=a.browser)
+                                  **({"tabId": a.tab} if a.tab is not None else {})}, port=a.port, target=a.browser)
     elif a.cmd == "type":
         out = call("page.type", {"selector": a.selector or "", "text": a.text, "submit": a.submit,
-                                 **({"tabId": a.tab} if a.tab else {})}, port=a.port, target=a.browser)
+                                 **({"tabId": a.tab} if a.tab is not None else {})}, port=a.port, target=a.browser)
     elif a.cmd == "scroll":
-        out = call("page.scroll", {"dy": a.dy, **({"tabId": a.tab} if a.tab else {})}, port=a.port, target=a.browser)
+        out = call("page.scroll", {"dy": a.dy, **({"tabId": a.tab} if a.tab is not None else {})}, port=a.port, target=a.browser)
     elif a.cmd == "screenshot":
-        out = call("tabs.screenshot", {"tabId": a.tab} if a.tab else {}, port=a.port, target=a.browser)
+        out = call("tabs.screenshot", {"tabId": a.tab} if a.tab is not None else {}, port=a.port, target=a.browser)
         data = (out.get("result") or {}).pop("dataUrl", "")
         if data.startswith("data:image/png;base64,"):
             open(a.out, "wb").write(base64.b64decode(data.split(",", 1)[1])); out["saved"] = a.out
