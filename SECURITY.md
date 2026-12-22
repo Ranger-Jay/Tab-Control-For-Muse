@@ -41,7 +41,7 @@ read -rsp "Bridge token: " BOONS_TAB_TOKEN; echo; export BOONS_TAB_TOKEN
 - The bridge must run on the same computer as the browser.
 - Timed-out queued commands do not expire yet. A command that times out in the CLI can remain queued and execute late when the extension next polls. Pause tab control and restart the bridge if a stale action would be unsafe. Queued-command expiry is planned as its own version.
 - Chromium idle behavior is not live-verified yet. Firefox sleep behavior was verified on Nexus on Dec 16, 2026.
-- Store listings for v1.0.2 are still in review. Local candidates v1.0.3 to v1.0.6 are not store-live.
+- Chrome v1.0.6, Firefox v1.0.2, and Edge v1.0.7 are store-live as of Dec 20, 2026. Later versions are GitHub-only until Jay submits store updates.
 
 ## Scope
 
