@@ -91,8 +91,10 @@ function pageType(sel, text, submit) {
     el.dispatchEvent(new Event("change", { bubbles: true }));
   }
   if (submit) {
-    el.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", code: "Enter", bubbles: true }));
+    // One submit path only: Enter plus requestSubmit can double-submit
+    // JS-handled forms.
     if (el.form && el.form.requestSubmit) el.form.requestSubmit();
+    else el.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", code: "Enter", bubbles: true }));
   }
   return { ok: true, tag: el.tagName, name: el.name || el.id || "" };
 }

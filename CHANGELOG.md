@@ -4,6 +4,10 @@ All notable changes to Tab Control for Muse are recorded here by version.
 
 I use one version per commit and one commit per version. A fix and a feature are separate versions. Tags are immutable once pushed.
 
+## v1.0.14, Dec 21, 2026, avoid double submit on type --submit
+
+- page.type submit now uses form.requestSubmit() when a form exists, otherwise a single Enter keydown, never both.
+
 ## v1.0.13, Dec 21, 2026, block file URLs
 
 - tabs.open/navigate now allow only http/https (and about:blank); file: URLs are blocked so a bridge command cannot open local files.
