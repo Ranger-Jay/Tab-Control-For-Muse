@@ -100,7 +100,7 @@ async function testEnabledLoopAndDisable() {
 
   await sleep(1600);
   assert.ok(fetchImpl.calls.length >= 2, "loop repolls, got " + fetchImpl.calls.length);
-  assert.ok(fetchImpl.calls.every(c => c.url.endsWith("/poll?wait=25")),
+  assert.ok(fetchImpl.calls.every(c => c.url.includes("/poll?wait=25&client=")),
     "every poll is a 25s long-poll");
   assert.ok(fetchImpl.calls.every(c => c.options.headers["X-Boons-Token"] === "tok"));
   assert.strictEqual(world.alarmState.creates.length, 1, "watchdog created once");

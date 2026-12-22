@@ -162,6 +162,15 @@ class BridgeLongPollTest(unittest.TestCase):
         self.assertLess(time.monotonic() - started, 3)
 
 
+class BridgeTargetTest(unittest.TestCase):
+    def test_targeted_command_skips_other_browser(self):
+        with bridge._cond:
+            bridge._queue.clear()
+        bridge._queue_command({"id": "1", "action": "ping", "target": "firefox"})
+        self.assertIsNone(bridge._next_command(0, "chromium"))
+        self.assertEqual(bridge._next_command(0, "firefox")["id"], "1")
+
+
 class BridgeResultTtlTest(unittest.TestCase):
     def test_orphan_results_expire(self):
         with bridge._cond:

@@ -1,4 +1,5 @@
 const browser = chrome; // Chromium MV3 service worker shim
+const CLIENT_ID = "chromium";
 "use strict";
 /* Boons Tab Control — MV3 background (Firefox event page / Chromium
    service worker; the Chromium build prepends a `browser = chrome` shim).
@@ -173,7 +174,7 @@ async function pollOnce() {
   const base = cfg.bridge.replace(/\/$/, "");
   const headers = { "X-Boons-Token": cfg.token };
   const res = await fetchWithTimeout(
-    base + "/poll?wait=" + POLL_WAIT_SECONDS, { headers }, FETCH_TIMEOUT_MS);
+    base + "/poll?wait=" + POLL_WAIT_SECONDS + "&client=" + CLIENT_ID, { headers }, FETCH_TIMEOUT_MS);
   if (res === null) return "aborted";
   if (!res.ok) {
     const err = new Error("bridge " + res.status);

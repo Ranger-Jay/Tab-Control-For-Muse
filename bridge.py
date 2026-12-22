@@ -67,16 +67,18 @@ def clamp_command_timeout(raw):
     return max(1.0, min(MAX_COMMAND_TIMEOUT, timeout))
 
 
-def _next_command(wait):
-    """Pop the next queued command, holding up to `wait` seconds for one."""
+def _next_command(wait, client=None):
+    """Pop next command for this client (untargeted goes to any poller)."""
     deadline = time.monotonic() + wait
     with _cond:
-        while not _queue:
+        while True:
+            for i, cmd in enumerate(_queue):
+                if not cmd.get("target") or cmd["target"] == client:
+                    return _queue.pop(i)
             remaining = deadline - time.monotonic()
             if remaining <= 0:
                 return None
             _cond.wait(timeout=remaining)
-        return _queue.pop(0)
 
 
 def _queue_command(cmd):
@@ -136,7 +138,7 @@ def make_handler(token):
                     wait = clamp_poll_wait(params.get("wait", [None])[0])
                 except ValueError:
                     return self._json(400, {"ok": False, "error": "bad wait"})
-                cmd = _next_command(wait)
+                cmd = _next_command(wait, params.get("client", [None])[0])
                 return self._json(200, {"ok": True, "command": cmd})
             return self._json(404, {"ok": False, "error": "not found"})
         def do_POST(self):
@@ -149,7 +151,7 @@ def make_handler(token):
                 _store_result(data.get("id"), data.get("result"))
                 return self._json(200, {"ok": True})
             if self.path == "/command":
-                cmd = {"id": uuid.uuid4().hex, "action": data.get("action"), "args": data.get("args") or {}}
+                cmd = {"id": uuid.uuid4().hex, "action": data.get("action"), "args": data.get("args") or {}, "target": data.get("target") or None}
                 _queue_command(cmd)
                 timeout = clamp_command_timeout(data.get("timeout", DEFAULT_COMMAND_TIMEOUT))
                 result = _await_result(cmd["id"], timeout)
@@ -167,11 +169,11 @@ def serve(port=PORT):
     srv.serve_forever()
 
 
-def call(action, args=None, timeout=DEFAULT_COMMAND_TIMEOUT, port=PORT):
+def call(action, args=None, timeout=DEFAULT_COMMAND_TIMEOUT, port=PORT, target=None):
     token = os.environ.get("BOONS_TAB_TOKEN", "")
     if not token: sys.exit("Set BOONS_TAB_TOKEN to the token printed by `bridge.py serve`.")
     req = urllib.request.Request(f"http://{HOST}:{port}/command",
-        data=json.dumps({"action": action, "args": args or {}, "timeout": timeout}).encode(),
+        data=json.dumps({"action": action, "args": args or {}, "timeout": timeout, "target": target}).encode(),
         headers={"Content-Type": "application/json", "X-Boons-Token": token})
     try:
         with urllib.request.urlopen(req, timeout=timeout + 5) as r: return json.loads(r.read())
@@ -182,6 +184,7 @@ def call(action, args=None, timeout=DEFAULT_COMMAND_TIMEOUT, port=PORT):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--port", type=int, default=PORT)
+    p.add_argument("--browser", choices=("chromium", "firefox"), help="target one browser when both poll the same bridge")
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("serve"); sub.add_parser("ping"); sub.add_parser("list")
     for name in ("open", "navigate"):
@@ -196,23 +199,23 @@ def main():
     a = p.parse_args()
     if a.cmd == "serve": return serve(a.port)
     simple = {"ping": "ping", "list": "tabs.list"}
-    if a.cmd in simple: out = call(simple[a.cmd], port=a.port)
+    if a.cmd in simple: out = call(simple[a.cmd], port=a.port, target=a.browser)
     elif a.cmd in ("open", "navigate"):
         out = call("tabs.open" if a.cmd == "open" else "tabs.navigate",
-                   {"url": a.url, **({"tabId": a.tab} if a.tab else {})}, port=a.port)
+                   {"url": a.url, **({"tabId": a.tab} if a.tab else {})}, port=a.port, target=a.browser)
     elif a.cmd in ("close", "activate", "reload", "text"):
         act = {"close": "tabs.close", "activate": "tabs.activate", "reload": "tabs.reload", "text": "page.text"}[a.cmd]
-        out = call(act, {"tabId": a.tab} if a.tab else {}, port=a.port)
+        out = call(act, {"tabId": a.tab} if a.tab else {}, port=a.port, target=a.browser)
     elif a.cmd == "click":
         out = call("page.click", {"selector": a.selector or "", "text": a.text or "",
-                                  **({"tabId": a.tab} if a.tab else {})}, port=a.port)
+                                  **({"tabId": a.tab} if a.tab else {})}, port=a.port, target=a.browser)
     elif a.cmd == "type":
         out = call("page.type", {"selector": a.selector or "", "text": a.text, "submit": a.submit,
-                                 **({"tabId": a.tab} if a.tab else {})}, port=a.port)
+                                 **({"tabId": a.tab} if a.tab else {})}, port=a.port, target=a.browser)
     elif a.cmd == "scroll":
-        out = call("page.scroll", {"dy": a.dy, **({"tabId": a.tab} if a.tab else {})}, port=a.port)
+        out = call("page.scroll", {"dy": a.dy, **({"tabId": a.tab} if a.tab else {})}, port=a.port, target=a.browser)
     elif a.cmd == "screenshot":
-        out = call("tabs.screenshot", {"tabId": a.tab} if a.tab else {}, port=a.port)
+        out = call("tabs.screenshot", {"tabId": a.tab} if a.tab else {}, port=a.port, target=a.browser)
         data = (out.get("result") or {}).pop("dataUrl", "")
         if data.startswith("data:image/png;base64,"):
             open(a.out, "wb").write(base64.b64decode(data.split(",", 1)[1])); out["saved"] = a.out
