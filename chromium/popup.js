@@ -16,7 +16,10 @@ async function render() {
 let saveTimer = null;
 function scheduleSave() {
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(async () => {
+  saveTimer = setTimeout(saveNow, 300);
+}
+async function saveNow() {
+    saveTimer = null;
     const bridge = $("bridge").value.trim() || "http://127.0.0.1:8765";
     const token = $("token").value.trim();
     if (!/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/?$/.test(bridge)) {
@@ -31,9 +34,13 @@ function scheduleSave() {
     $("status").textContent = cfg.enabled
       ? "Listening to " + bridge + ". Token saved."
       : "Paused. No commands accepted. Token saved.";
-  }, 300);
 }
+function flushSave() { if (saveTimer) { clearTimeout(saveTimer); saveNow(); } }
+window.addEventListener("pagehide", flushSave);
+document.addEventListener("visibilitychange", () => { if (document.hidden) flushSave(); });
 $("bridge").addEventListener("input", scheduleSave);
+$("bridge").addEventListener("blur", flushSave);
+$("token").addEventListener("blur", flushSave);
 $("token").addEventListener("input", scheduleSave);
 
 $("toggle").addEventListener("click", async () => {

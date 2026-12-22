@@ -7,7 +7,7 @@ async function run(path, isChrome){
     get:async d=>{const o={}; for(const k in d) o[k]=k in store?store[k]:d[k]; return o},
     set:async o=>{Object.assign(store,o)}
   }}};
-  const ctx={document:{getElementById:id=>els[id]},console,setTimeout,clearTimeout};
+  const winListeners={}; const ctx={document:{getElementById:id=>els[id],hidden:false,addEventListener(e,f){winListeners[e]=f}},window:{addEventListener(e,f){winListeners[e]=f}},console,setTimeout,clearTimeout};
   if(isChrome) ctx.chrome=api; else ctx.browser=api;
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(path,'utf8'),ctx);
@@ -26,6 +26,11 @@ async function run(path, isChrome){
   await new Promise(r=>setTimeout(r,400));
   assert.strictEqual(store.bridge,'http://127.0.0.1:8765','remote bridge refused');
   assert.strictEqual(store.token,'tok2');
+  // Flush on pagehide: paste then close immediately, no debounce wait.
+  els.token.value='flush-token'; els.token.listeners.input();
+  winListeners.pagehide();
+  await new Promise(r=>setTimeout(r,20));
+  assert.strictEqual(store.token,'flush-token', path+' pagehide flush');
   // Toggle still pauses.
   els.bridge.value='http://127.0.0.1:8765';
   await els.toggle.listeners.click();
