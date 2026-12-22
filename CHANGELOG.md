@@ -4,6 +4,10 @@ All notable changes to Tab Control for Muse are recorded here by version.
 
 I use one version per commit and one commit per version. A fix and a feature are separate versions. Tags are immutable once pushed.
 
+## v1.0.11, Dec 21, 2026, expire orphaned bridge results
+
+- Results arriving after CLI timeout or for unknown IDs expire after 300 seconds via a sweep on store and on await timeout, instead of staying in memory forever.
+
 ## v1.0.10, Dec 21, 2026, bridge request validation hardening
 
 - Non-object JSON returns 400 instead of raising AttributeError.

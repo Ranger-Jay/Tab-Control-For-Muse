@@ -162,6 +162,15 @@ class BridgeLongPollTest(unittest.TestCase):
         self.assertLess(time.monotonic() - started, 3)
 
 
+class BridgeResultTtlTest(unittest.TestCase):
+    def test_orphan_results_expire(self):
+        with bridge._cond:
+            bridge._results.clear()
+            bridge._results["old"] = (0.0, {"ok": True})
+            bridge._sweep_results(now=bridge.RESULT_TTL_SECONDS + 1)
+            self.assertNotIn("old", bridge._results)
+
+
 class BridgeValidationTest(unittest.TestCase):
     def test_clamp_command_timeout(self):
         self.assertEqual(bridge.clamp_command_timeout("inf"), bridge.DEFAULT_COMMAND_TIMEOUT)

@@ -34,7 +34,8 @@ MAX_POLL_WAIT = 25.0
 # firings can be delayed), so the CLI waits long enough for one full alarm
 # period plus execution instead of giving up at 30s.
 DEFAULT_COMMAND_TIMEOUT = 90.0
-_queue, _results = [], {}
+_queue, _results = [], {}  # _results: id -> (stored_monotonic, result)
+RESULT_TTL_SECONDS = 300.0
 _cond = threading.Condition()
 _NO_RESULT = object()
 
@@ -84,9 +85,16 @@ def _queue_command(cmd):
         _cond.notify_all()
 
 
+def _sweep_results(now=None):
+    now = time.monotonic() if now is None else now
+    for key in [k for k, (at, _) in _results.items() if now - at > RESULT_TTL_SECONDS]:
+        del _results[key]
+
+
 def _store_result(cmd_id, result):
     with _cond:
-        _results[cmd_id] = result
+        _sweep_results()
+        _results[cmd_id] = (time.monotonic(), result)
         _cond.notify_all()
 
 
@@ -96,9 +104,10 @@ def _await_result(cmd_id, timeout):
         while cmd_id not in _results:
             remaining = deadline - time.monotonic()
             if remaining <= 0:
+                _sweep_results()
                 return _NO_RESULT
             _cond.wait(timeout=remaining)
-        return _results.pop(cmd_id)
+        return _results.pop(cmd_id)[1]
 
 
 def make_handler(token):
